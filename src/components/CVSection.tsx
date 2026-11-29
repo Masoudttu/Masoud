@@ -1,209 +1,290 @@
-import React from 'react';
-import { 
-  Download, 
-  FileText, 
-  CheckCircle2, 
-  ExternalLink, 
-  GraduationCap, 
-  Award, 
-  BookOpen, 
-  Briefcase,
-  AlertCircle
-} from 'lucide-react';
-import { PROFILE, EDUCATION_HISTORY } from '../data/academicData';
+import React, { useState } from 'react';
+import { FileText, Printer, Mail, X } from 'lucide-react';
+import {
+  PROFILE,
+  EDUCATION_HISTORY,
+  PUBLICATIONS,
+  FEATURED_AWARDS,
+  ADDITIONAL_HONORS,
+  LEADERSHIP_ROLES,
+  TEACHING_EXPERIENCE,
+  Publication,
+} from '../data/academicData';
 
-export const CVSection: React.FC = () => {
+interface CVSectionProps {
+  onRequestFullCV?: () => void;
+}
+
+const formatCVStatus = (status: Publication['status']): string => {
+  switch (status) {
+    case 'published':
+      return 'Published';
+    case 'presented':
+      return 'Presented';
+    case 'accepted':
+      return 'Accepted';
+    case 'proposal_accepted':
+      return 'Proposal Accepted';
+    case 'proposal_approved':
+      return 'Proposal Approved';
+    case 'under_review':
+      return 'Under Review';
+    case 'in_progress':
+      return 'In Progress';
+  }
+};
+
+export const CVSection: React.FC<CVSectionProps> = ({ onRequestFullCV }) => {
+  const [showTwoPageCV, setShowTwoPageCV] = useState(false);
+
+  const publishedWorks = PUBLICATIONS.filter((p) => p.status === 'published');
+  const acceptedAndAwardedWorks = PUBLICATIONS.filter(
+    (p) =>
+      p.id === 'pub-sera-2026-nmf' ||
+      p.status === 'proposal_accepted' ||
+      p.status === 'proposal_approved'
+  );
+  const workingAndReviewWorks = PUBLICATIONS.filter(
+    (p) => p.status === 'in_progress' || p.status === 'under_review'
+  ).slice(0, 4);
+
+  const keyLeadership = LEADERSHIP_ROLES.filter((r) => r.featured).slice(0, 6);
+
   return (
-    <section id="cv" className="py-16 md:py-24 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
+    <section
+      id="cv"
+      className="py-16 md:py-20 border-b border-slate-200 dark:border-slate-800 bg-[#FAFAFB] dark:bg-slate-900/60"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-          <div className="max-w-2xl">
-            <div className="text-xs font-bold uppercase tracking-widest text-red-800 dark:text-red-400 font-mono-code mb-2">
+        <div className="bg-white dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700 rounded-sm p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8 shadow-xs">
+          <div className="max-w-2xl space-y-2.5">
+            <div className="text-xs font-semibold tracking-wider text-[#CC0000] dark:text-red-400 font-mono-code">
               Curriculum Vitae
             </div>
-            <h2 className="font-serif-academic text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white">
-              Academic Curriculum Vitae
+            <h2 className="font-serif-academic text-3xl font-bold text-slate-900 dark:text-white">
+              Two-Page Academic Summary CV
             </h2>
-            <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">
-              Comprehensive record of educational credentials, research initiatives, instructional design, publications, national leadership, and scholarly honors.
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Generate a concise, print-ready two-page CV compiled directly from the scholarship, teaching, leadership, and honors featured on this site—or send a direct inquiry to request a complete curriculum vitae.
             </p>
           </div>
 
-          {/* Primary Download Button */}
-          <div className="shrink-0 flex flex-col sm:flex-row items-start sm:items-center gap-3">
-            <a
-              href={PROFILE.links.cvPdf}
-              download="Masoud_Askarnia_Academic_CV.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center space-x-2.5 px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white bg-slate-900 hover:bg-red-900 dark:bg-red-800 dark:hover:bg-red-700 rounded-xs shadow-xs transition-colors focus:ring-2 focus:ring-red-700"
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowTwoPageCV(true)}
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#CC0000] hover:bg-[#A60000] rounded-sm transition-colors cursor-pointer shadow-xs"
             >
-              <Download className="w-4 h-4" />
-              <span>Download Official CV (PDF)</span>
-            </a>
+              <FileText className="w-4 h-4" />
+              <span>Preview 2-Page CV</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onRequestFullCV}
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 border border-slate-200 dark:border-slate-600 rounded-sm transition-colors cursor-pointer"
+            >
+              <Mail className="w-4 h-4" />
+              <span>Request Full CV</span>
+            </button>
           </div>
         </div>
-
-        {/* Public CV Preview Card (Structured, cleanly sanitizing private contact address) */}
-        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-sm shadow-sm p-6 sm:p-10 space-y-10">
-          
-          {/* Header of CV Preview */}
-          <div className="border-b border-slate-200 dark:border-slate-700 pb-8 flex flex-col md:flex-row md:items-start justify-between gap-6">
-            <div>
-              <h3 className="font-serif-academic text-3xl font-bold text-slate-900 dark:text-white">
-                Masoud Askarnia
-              </h3>
-              <p className="text-sm font-semibold text-red-900 dark:text-red-400 mt-1">
-                Instructor &amp; Doctoral Student in Instructional Technology (EDIT)
-              </p>
-              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                College of Education, Texas Tech University • Lubbock, Texas, USA
-              </p>
-            </div>
-
-            <div className="text-xs space-y-1 text-slate-600 dark:text-slate-300 font-mono-code md:text-right">
-              <div>Email: <a href={PROFILE.links.email} className="text-red-800 dark:text-red-400 hover:underline">{PROFILE.email}</a></div>
-              <div>Affiliation: Texas Tech University</div>
-              <div className="text-[11px] text-slate-500">Document Updated: Fall 2026</div>
-            </div>
-          </div>
-
-          {/* Curriculum Vitae Highlights Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            
-            {/* Column 1: Academic Degrees */}
-            <div className="space-y-4">
-              <h4 className="font-serif-academic text-lg font-bold text-slate-900 dark:text-white flex items-center space-x-2 border-b border-slate-100 dark:border-slate-700 pb-2">
-                <GraduationCap className="w-4 h-4 text-red-800 dark:text-red-400" />
-                <span>Education</span>
-              </h4>
-
-              <div className="space-y-4 text-xs">
-                {EDUCATION_HISTORY.map((edu, idx) => (
-                  <div key={idx} className="space-y-1">
-                    <div className="flex items-center justify-between font-semibold text-slate-900 dark:text-white">
-                      <span>{edu.degree}</span>
-                      <span className="text-slate-500 font-mono-code">{edu.period}</span>
-                    </div>
-                    <p className="text-slate-600 dark:text-slate-400">{edu.institution}</p>
-                    {edu.gpa && <p className="text-[11px] font-mono-code text-red-800 dark:text-red-400">GPA: {edu.gpa}</p>}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Column 2: Selected Competitive Honors */}
-            <div className="space-y-4">
-              <h4 className="font-serif-academic text-lg font-bold text-slate-900 dark:text-white flex items-center space-x-2 border-b border-slate-100 dark:border-slate-700 pb-2">
-                <Award className="w-4 h-4 text-red-800 dark:text-red-400" />
-                <span>Selected Honors &amp; Fellowships</span>
-              </h4>
-
-              <ul className="space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
-                <li className="flex items-start space-x-2">
-                  <span className="text-red-700 dark:text-red-400 font-bold">•</span>
-                  <div>
-                    <strong className="text-slate-900 dark:text-white">Top 3 Finalist:</strong> AECT Design and Development Competition (2026)
-                  </div>
-                </li>
-                <li className="flex items-start space-x-2">
-                  <span className="text-red-700 dark:text-red-400 font-bold">•</span>
-                  <div>
-                    <strong className="text-slate-900 dark:text-white">Cochran Leadership Intern:</strong> AECT Leadership Internship Program &amp; Foundation (2026)
-                  </div>
-                </li>
-                <li className="flex items-start space-x-2">
-                  <span className="text-red-700 dark:text-red-400 font-bold">•</span>
-                  <div>
-                    <strong className="text-slate-900 dark:text-white">AECT DELT Award:</strong> Emerging Learning Technology Award, Graduate Category (2026)
-                  </div>
-                </li>
-                <li className="flex items-start space-x-2">
-                  <span className="text-red-700 dark:text-red-400 font-bold">•</span>
-                  <div>
-                    <strong className="text-slate-900 dark:text-white">SERA Outstanding Paper Award:</strong> Southwest Educational Research Association, $750 (2026)
-                  </div>
-                </li>
-                <li className="flex items-start space-x-2">
-                  <span className="text-red-700 dark:text-red-400 font-bold">•</span>
-                  <div>
-                    <strong className="text-slate-900 dark:text-white">TEACH Fellowship:</strong> Teaching Effectiveness and Career Enhancement, TTU (2026–2027)
-                  </div>
-                </li>
-              </ul>
-            </div>
-
-            {/* Column 3: Current Appointments */}
-            <div className="space-y-4">
-              <h4 className="font-serif-academic text-lg font-bold text-slate-900 dark:text-white flex items-center space-x-2 border-b border-slate-100 dark:border-slate-700 pb-2">
-                <Briefcase className="w-4 h-4 text-red-800 dark:text-red-400" />
-                <span>Current Appointments</span>
-              </h4>
-
-              <div className="space-y-3 text-xs text-slate-700 dark:text-slate-300">
-                <div>
-                  <div className="font-bold text-slate-900 dark:text-white">Graduate Part-Time Instructor (GPTI)</div>
-                  <div className="text-slate-500">Computing &amp; IT, Texas Tech University (2023–Present)</div>
-                </div>
-                <div>
-                  <div className="font-bold text-slate-900 dark:text-white">Instructional Designer (RA)</div>
-                  <div className="text-slate-500">Center for Research in Education &amp; Advanced Technologies (CREAT, 2026)</div>
-                </div>
-                <div>
-                  <div className="font-bold text-slate-900 dark:text-white">Instructional Designer &amp; Research Assistant (RA)</div>
-                  <div className="text-slate-500">Center for Innovation in E-Learning (CIEL, 2024–2026)</div>
-                </div>
-              </div>
-            </div>
-
-            {/* Column 4: Professional Certifications & Methods */}
-            <div className="space-y-4">
-              <h4 className="font-serif-academic text-lg font-bold text-slate-900 dark:text-white flex items-center space-x-2 border-b border-slate-100 dark:border-slate-700 pb-2">
-                <BookOpen className="w-4 h-4 text-red-800 dark:text-red-400" />
-                <span>Technical Skills &amp; Methodologies</span>
-              </h4>
-
-              <div className="space-y-2 text-xs text-slate-700 dark:text-slate-300">
-                <div>
-                  <strong className="text-slate-900 dark:text-white">Instructional Systems:</strong> Articulate Storyline 360 (variables, triggers, JS tracking), Rise, Canvas, Qualtrics.
-                </div>
-                <div>
-                  <strong className="text-slate-900 dark:text-white">AI &amp; Computational Methods:</strong> LLM Prompt Engineering, Topic Modeling (LDA, BERTopic, NMF), Python, NLP Preprocessing.
-                </div>
-                <div>
-                  <strong className="text-slate-900 dark:text-white">Research &amp; Analytics:</strong> SPSS, R, Quantitative Modeling, Interaction Log Mining.
-                </div>
-              </div>
-            </div>
-
-          </div>
-
-          {/* Download and Administrative Note */}
-          <div className="pt-6 border-t border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-            <div className="flex items-center space-x-2">
-              <FileText className="w-4 h-4 text-red-800 dark:text-red-400" />
-              <span>
-                Public PDF Source: <code className="font-mono-code text-slate-700 dark:text-slate-300">{PROFILE.links.cvPdf}</code>
-              </span>
-            </div>
-
-            <a
-              href={PROFILE.links.cvPdf}
-              download="Masoud_Askarnia_Academic_CV.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-red-800 dark:text-red-400 hover:underline inline-flex items-center space-x-1"
-            >
-              <span>Download Full 8-Page PDF</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-          </div>
-
-        </div>
-
       </div>
+
+      {/* Interactive 2-Page Printable CV Modal */}
+      {showTwoPageCV && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Two-Page Academic Curriculum Vitae"
+          className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs overflow-y-auto p-4 sm:p-8"
+          onClick={() => setShowTwoPageCV(false)}
+        >
+          <div
+            className="max-w-4xl mx-auto bg-white text-slate-900 rounded-sm shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Controls (Hidden on Print) */}
+            <div className="flex items-center justify-between gap-4 px-6 py-4 bg-slate-100 border-b border-slate-200 no-print">
+              <div className="text-xs font-semibold text-slate-700">
+                2-Page Academic Summary CV · Optimized for Letter / A4 Print &amp; Save as PDF
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-white bg-[#CC0000] hover:bg-[#A60000] rounded-sm transition-colors cursor-pointer"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>Print / Save as PDF</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowTwoPageCV(false)}
+                  aria-label="Close CV preview"
+                  className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-200 rounded-sm cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Printable 2-Page Sheet */}
+            <div id="printable-cv-sheet" className="p-8 sm:p-12 space-y-5 text-[12px] leading-relaxed text-slate-800">
+              {/* Header */}
+              <div className="border-b-2 border-slate-900 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div>
+                  <h1 className="font-serif-academic text-3xl font-bold text-slate-900">
+                    Masoud Askarnia
+                  </h1>
+                  <p className="text-sm font-semibold text-[#CC0000] mt-0.5">
+                    Doctoral Candidate in Instructional Technology · Graduate Part-Time Instructor (GPTI)
+                  </p>
+                  <p className="text-xs text-slate-600">
+                    Department of Curriculum &amp; Instruction · College of Education · Texas Tech University
+                  </p>
+                </div>
+                <div className="text-xs font-mono-code text-slate-600 sm:text-right">
+                  <div className="font-semibold text-slate-900">{PROFILE.websiteDomain}</div>
+                  <div>{PROFILE.location}</div>
+                </div>
+              </div>
+
+              {/* Research Focus */}
+              <div>
+                <h2 className="text-xs font-bold uppercase tracking-wider text-[#CC0000] border-b border-slate-200 pb-1 mb-2">
+                  Research Interests &amp; Design Perspective
+                </h2>
+                <p className="text-slate-700">
+                  AI-Enhanced Learning &amp; Minimalist Scaffolding · Self-Regulated Learning &amp; Metacognition · Computational Thinking &amp; Programming Education · Learning Analytics &amp; Topic Modeling (LDA &amp; NMF)
+                </p>
+              </div>
+
+              {/* Education */}
+              <div>
+                <h2 className="text-xs font-bold uppercase tracking-wider text-[#CC0000] border-b border-slate-200 pb-1 mb-2">
+                  Education
+                </h2>
+                <div className="space-y-1.5">
+                  {EDUCATION_HISTORY.map((edu, i) => (
+                    <div key={i} className="flex flex-wrap items-baseline justify-between gap-2">
+                      <div>
+                        <span className="font-semibold text-slate-900">{edu.degree}</span>
+                        {edu.status && <span className="text-slate-600"> ({edu.status})</span>}
+                        <span className="text-slate-600"> — {edu.institution}</span>
+                      </div>
+                      <span className="font-mono-code text-[11px] text-slate-500">{edu.period}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Teaching & Instructional Design */}
+              <div>
+                <h2 className="text-xs font-bold uppercase tracking-wider text-[#CC0000] border-b border-slate-200 pb-1 mb-2">
+                  Academic &amp; Instructional Appointments
+                </h2>
+                <div className="space-y-1.5">
+                  {TEACHING_EXPERIENCE.map((t) => (
+                    <div key={t.id} className="flex flex-wrap items-baseline justify-between gap-2">
+                      <div>
+                        <span className="font-semibold text-slate-900">{t.role}</span>
+                        <span className="text-slate-600"> — {t.courseTitle} ({t.institution.split(',')[0]})</span>
+                      </div>
+                      <span className="font-mono-code text-[11px] text-slate-500">{t.period}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Published Journal Articles & Proceedings */}
+              <div style={{ breakInside: 'avoid' }}>
+                <h2 className="text-xs font-bold uppercase tracking-wider text-[#CC0000] border-b border-slate-200 pb-1 mb-2">
+                  Peer-Reviewed Published Articles &amp; Proceedings
+                </h2>
+                <ul className="space-y-1.5">
+                  {publishedWorks.map((pub) => (
+                    <li key={pub.id}>
+                      <span className="font-semibold text-slate-900">{pub.authors.join(', ')} ({pub.year}).</span>{' '}
+                      {pub.title}. <span className="italic">{pub.venue}</span>.
+                      {pub.award && <span className="font-semibold text-[#CC0000]"> [{pub.award}]</span>}
+                      {pub.doi && <span className="font-mono-code text-[11px] text-slate-600"> https://doi.org/{pub.doi}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Accepted Proposals & Award-Winning Conference Scholarship */}
+              <div style={{ breakInside: 'avoid' }}>
+                <h2 className="text-xs font-bold uppercase tracking-wider text-[#CC0000] border-b border-slate-200 pb-1 mb-2">
+                  Selected Accepted Proposals &amp; Award-Winning Presentations
+                </h2>
+                <ul className="space-y-1.5">
+                  {acceptedAndAwardedWorks.map((pub) => (
+                    <li key={pub.id}>
+                      <span className="font-semibold text-slate-900">{pub.authors.join(', ')} ({pub.year}).</span>{' '}
+                      {pub.title}. <span className="italic">{pub.venue}</span>.{' '}
+                      <span className="font-semibold text-slate-700">[{formatCVStatus(pub.status)}]</span>
+                      {pub.award && <span className="font-semibold text-[#CC0000]"> · {pub.award}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Working Manuscripts & Proposals Under Review */}
+              <div style={{ breakInside: 'avoid' }}>
+                <h2 className="text-xs font-bold uppercase tracking-wider text-[#CC0000] border-b border-slate-200 pb-1 mb-2">
+                  Selected Working Papers &amp; Manuscripts in Progress / Under Review
+                </h2>
+                <ul className="space-y-1.5">
+                  {workingAndReviewWorks.map((pub) => (
+                    <li key={pub.id}>
+                      <span className="font-semibold text-slate-900">{pub.authors.join(', ')} ({pub.year}).</span>{' '}
+                      {pub.title}. <span className="italic">{pub.venue}</span>.{' '}
+                      <span className="font-semibold text-amber-800">[{formatCVStatus(pub.status)}]</span>
+                      {pub.doi && <span className="font-mono-code text-[11px] text-slate-600"> https://doi.org/{pub.doi}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Honors & Recognition */}
+              <div style={{ breakInside: 'avoid' }}>
+                <h2 className="text-xs font-bold uppercase tracking-wider text-[#CC0000] border-b border-slate-200 pb-1 mb-2">
+                  Honors, Awards, Fellowships &amp; Grants
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
+                  {[...FEATURED_AWARDS, ...ADDITIONAL_HONORS.slice(0, 4)].map((a) => (
+                    <div key={a.id} className="flex items-baseline justify-between gap-2">
+                      <span className="text-slate-800">
+                        <strong className="font-semibold text-slate-900">{a.title}</strong> — {a.organization.split(',')[0]}
+                      </span>
+                      <span className="font-mono-code text-[11px] text-slate-500 shrink-0">{a.year}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Leadership & Service */}
+              <div style={{ breakInside: 'avoid' }}>
+                <h2 className="text-xs font-bold uppercase tracking-wider text-[#CC0000] border-b border-slate-200 pb-1 mb-2">
+                  Selected Leadership &amp; Disciplinary Service
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1">
+                  {keyLeadership.map((l) => (
+                    <div key={l.id} className="flex items-baseline justify-between gap-2">
+                      <span className="text-slate-800">
+                        <strong className="font-semibold text-slate-900">{l.title}</strong>, {l.organization.split('(')[0].trim()}
+                      </span>
+                      <span className="font-mono-code text-[11px] text-slate-500 shrink-0">{l.period}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 };

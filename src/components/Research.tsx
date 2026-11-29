@@ -1,433 +1,537 @@
 import React, { useState } from 'react';
-import { 
-  Sparkles, 
-  Brain, 
-  Code2, 
-  Layers, 
-  BookOpen, 
-  ExternalLink, 
-  Filter, 
-  Search, 
-  FileText, 
-  Award,
+import {
+  ExternalLink,
+  Search,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  Maximize2,
 } from 'lucide-react';
-import { 
-  RESEARCH_THEMES, 
-  RESEARCH_PROJECTS, 
-  PUBLICATIONS, 
-  Publication, 
-  ResearchProject,
-  PROFILE 
+import {
+  RESEARCH_THEMES,
+  RESEARCH_PROJECTS,
+  PUBLICATIONS,
+  Publication,
+  PROFILE,
 } from '../data/academicData';
+import { ImageLightbox, LightboxItem } from './ImageLightbox';
+
+type PubCategoryFilter =
+  | 'all'
+  | 'journal'
+  | 'conference_proceeding'
+  | 'book_chapter'
+  | 'manuscript'
+  | 'conference_presentation';
 
 export const Research: React.FC = () => {
   const [activeThemeId, setActiveThemeId] = useState<string>('all');
-  const [pubFilter, setPubFilter] = useState<'all' | 'journal' | 'conference_proceeding' | 'conference_presentation' | 'book_chapter'>('all');
+  const [expandedProjectIds, setExpandedProjectIds] = useState<Record<string, boolean>>({});
+  const [pubFilter, setPubFilter] = useState<PubCategoryFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [expandedAbstract, setExpandedAbstract] = useState<string | null>(null);
+  const [expandedPubId, setExpandedPubId] = useState<string | null>(null);
+  const [lightboxItem, setLightboxItem] = useState<LightboxItem | null>(null);
 
-  // Filter projects by theme
-  const filteredProjects = activeThemeId === 'all'
-    ? RESEARCH_PROJECTS
-    : RESEARCH_PROJECTS.filter(p => p.theme === activeThemeId);
+  const toggleProject = (id: string) => {
+    setExpandedProjectIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
-  // Filter publications by category and search
-  const filteredPublications = PUBLICATIONS.filter(pub => {
+  const filteredProjects =
+    activeThemeId === 'all'
+      ? RESEARCH_PROJECTS
+      : RESEARCH_PROJECTS.filter((p) => p.theme === activeThemeId);
+
+  const filteredPublications = PUBLICATIONS.filter((pub) => {
     const matchesCategory = pubFilter === 'all' || pub.category === pubFilter;
-    const matchesSearch = 
-      pub.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      pub.venue.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      pub.keywords?.some(k => k.toLowerCase().includes(searchQuery.toLowerCase()));
+    const q = searchQuery.toLowerCase();
+    const matchesSearch =
+      !q ||
+      pub.title.toLowerCase().includes(q) ||
+      pub.venue.toLowerCase().includes(q) ||
+      pub.authors.some((a) => a.toLowerCase().includes(q)) ||
+      pub.keywords?.some((k) => k.toLowerCase().includes(q));
     return matchesCategory && matchesSearch;
   });
 
   const getCategoryLabel = (cat: string) => {
     switch (cat) {
-      case 'journal': return 'Journal Articles';
-      case 'conference_proceeding': return 'Conference Proceedings';
-      case 'conference_presentation': return 'Conference Presentations';
-      case 'book_chapter': return 'Book Chapters';
-      default: return 'All Works';
+      case 'journal':
+        return 'Journal Article';
+      case 'conference_proceeding':
+        return 'Conference Proceeding';
+      case 'conference_presentation':
+        return 'Conference Presentation';
+      case 'book_chapter':
+        return 'Book Chapter';
+      case 'manuscript':
+        return 'Working Paper / Manuscript';
+      default:
+        return 'All Works';
     }
   };
 
-  const getStatusBadge = (status: Publication['status']) => {
+  const getFilterTabLabel = (cat: PubCategoryFilter) => {
+    switch (cat) {
+      case 'all':
+        return `All (${PUBLICATIONS.length})`;
+      case 'journal':
+        return 'Journal Articles';
+      case 'conference_proceeding':
+        return 'Proceedings';
+      case 'book_chapter':
+        return 'Book Chapters';
+      case 'manuscript':
+        return 'Working Manuscripts';
+      case 'conference_presentation':
+        return 'Presentations & Proposals';
+    }
+  };
+
+  const getStatusText = (status: Publication['status']) => {
     switch (status) {
       case 'published':
-        return <span className="inline-block px-2 py-0.5 text-[10px] uppercase font-mono-code font-bold tracking-wider rounded-xs bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">Published</span>;
+        return (
+          <span className="font-semibold text-teal-800 dark:text-teal-300">
+            Published
+          </span>
+        );
+      case 'presented':
+        return (
+          <span className="font-semibold text-slate-700 dark:text-slate-300">
+            Presented
+          </span>
+        );
       case 'accepted':
-        return <span className="inline-block px-2 py-0.5 text-[10px] uppercase font-mono-code font-bold tracking-wider rounded-xs bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800">Accepted / In Press</span>;
+        return (
+          <span className="font-semibold text-sky-800 dark:text-sky-300">
+            Accepted
+          </span>
+        );
+      case 'proposal_accepted':
+        return (
+          <span className="font-semibold text-sky-800 dark:text-sky-300">
+            Proposal Accepted
+          </span>
+        );
+      case 'proposal_approved':
+        return (
+          <span className="font-semibold text-indigo-800 dark:text-indigo-300">
+            Proposal Approved
+          </span>
+        );
       case 'under_review':
-        return <span className="inline-block px-2 py-0.5 text-[10px] uppercase font-mono-code font-bold tracking-wider rounded-xs bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">Under Review</span>;
+        return (
+          <span className="font-semibold text-amber-800 dark:text-amber-300">
+            Under Review
+          </span>
+        );
+      case 'in_progress':
+        return (
+          <span className="font-semibold text-amber-800 dark:text-amber-300">
+            In Progress
+          </span>
+        );
     }
   };
 
   return (
-    <div className="space-y-24">
-      {/* -------------------------------------------------- */}
-      {/* SECTION 1: RESEARCH THEMES & FEATURED PROJECTS */}
-      {/* -------------------------------------------------- */}
-      <section id="research" className="py-16 md:py-24 border-b border-slate-200/80 dark:border-slate-800">
+    <div>
+      {/* SECTION 1: RESEARCH THEMES & STUDIES */}
+      <section
+        id="research"
+        className="py-16 md:py-22 border-b border-slate-200 dark:border-slate-800 bg-[#F3F4F6] dark:bg-slate-900"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="max-w-3xl mb-12">
-            <div className="text-xs font-bold uppercase tracking-widest text-red-800 dark:text-red-400 font-mono-code mb-2">
+          <div className="max-w-3xl mb-10">
+            <div className="text-xs font-semibold tracking-wider text-[#CC0000] dark:text-red-400 font-mono-code mb-2">
               Thematic Research Agenda
             </div>
             <h2 className="font-serif-academic text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white">
               Research Themes &amp; Active Inquiries
             </h2>
-            <p className="mt-3 text-base text-slate-700 dark:text-slate-300 leading-relaxed">
-              My scholarship is organized around four interdisciplinary themes exploring how generative AI, cognitive architecture, and systematic instructional design intersect to elevate learner thinking.
+            <p className="mt-3 text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              Four intersecting inquiry areas grounded in a scaffolding and minimalist design perspective—examining how artificial intelligence, metacognitive support, and topic modeling clarify independent learning. Select a theme to filter featured studies.
             </p>
           </div>
 
-          {/* Research Themes Tabs */}
+          {/* 4 Theme Filter Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
-            {RESEARCH_THEMES.map((theme) => {
+            {RESEARCH_THEMES.map((theme, idx) => {
               const isSelected = activeThemeId === theme.id;
               return (
                 <button
                   key={theme.id}
+                  type="button"
                   onClick={() => setActiveThemeId(isSelected ? 'all' : theme.id)}
-                  className={`text-left p-5 rounded-sm border transition-all cursor-pointer flex flex-col justify-between ${
+                  className={`text-left p-5 rounded-sm border transition-colors cursor-pointer flex flex-col justify-between shadow-xs ${
                     isSelected
-                      ? 'bg-red-50/80 dark:bg-red-950/40 border-red-700 dark:border-red-500 shadow-xs'
-                      : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700/80 hover:border-slate-400 dark:hover:border-slate-600'
+                      ? 'bg-red-50/80 dark:bg-red-950/30 border-[#CC0000] dark:border-red-500'
+                      : 'bg-white dark:bg-slate-800/80 border-slate-200/90 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500'
                   }`}
                 >
-                  <div>
-                    <div className="text-xs font-mono-code uppercase font-semibold text-red-800 dark:text-red-400 mb-2">
-                      Theme {theme.id === 'ai_scaffolding' ? '01' : theme.id === 'self_regulated_learning' ? '02' : theme.id === 'programming_education' ? '03' : '04'}
+                  <div className="space-y-2">
+                    <div className="text-xs font-mono-code font-semibold text-[#CC0000] dark:text-red-400 tabular-nums">
+                      0{idx + 1}
                     </div>
-                    <h3 className="font-serif-academic text-base font-bold text-slate-900 dark:text-white mb-2 leading-snug">
+                    <h3 className="font-serif-academic text-lg font-bold text-slate-900 dark:text-white leading-snug">
                       {theme.title}
                     </h3>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                       {theme.shortDesc}
                     </p>
                   </div>
-                  <div className="text-[11px] font-semibold text-red-900 dark:text-red-400 flex items-center space-x-1 pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
-                    <span>{isSelected ? 'Showing matching projects' : 'Filter projects by theme'}</span>
+                  <div className="text-xs font-semibold text-[#CC0000] dark:text-red-400 pt-3 mt-3 border-t border-slate-200/80 dark:border-slate-700/80">
+                    {isSelected ? 'Filtered · Click to reset' : 'Filter studies'}
                   </div>
                 </button>
               );
             })}
           </div>
 
-          {/* Filter Status Reset */}
-          {activeThemeId !== 'all' && (
-            <div className="flex items-center justify-between bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-xs mb-8 text-xs">
-              <span className="text-slate-700 dark:text-slate-300">
-                Filtering by theme: <strong className="text-slate-900 dark:text-white">{RESEARCH_THEMES.find(t => t.id === activeThemeId)?.title}</strong>
-              </span>
-              <button
-                onClick={() => setActiveThemeId('all')}
-                className="text-red-800 dark:text-red-400 font-semibold hover:underline"
-              >
-                Clear Theme Filter (Show All)
-              </button>
-            </div>
-          )}
-
-          {/* Featured Projects Deep Dive Cards */}
-          <div className="space-y-8">
-            <h3 className="font-serif-academic text-2xl font-bold text-slate-900 dark:text-white">
-              Featured Research Projects &amp; Empirical Studies
-            </h3>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              {filteredProjects.map((project) => (
-                <article
-                  key={project.id}
-                  className="bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-sm p-7 shadow-xs space-y-5 hover:border-slate-400 dark:hover:border-slate-500 transition-colors flex flex-col justify-between"
+          {/* Featured Studies (Clean summary + expandable details on click) */}
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 className="font-serif-academic text-2xl font-bold text-slate-900 dark:text-white">
+                Featured Empirical Studies
+              </h3>
+              {activeThemeId !== 'all' && (
+                <button
+                  type="button"
+                  onClick={() => setActiveThemeId('all')}
+                  className="text-xs font-semibold text-[#CC0000] dark:text-red-400 hover:underline cursor-pointer"
                 >
-                  <div className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[11px] font-mono-code uppercase font-bold tracking-wider px-2 py-0.5 rounded-xs bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-600">
-                        {project.shortTag}
-                      </span>
-                      <span className="text-xs font-mono-code font-bold text-red-800 dark:text-red-400 bg-red-50 dark:bg-red-950/60 px-2.5 py-0.5 rounded-xs border border-red-200 dark:border-red-900/50">
-                        {project.statusBadge}
-                      </span>
-                    </div>
+                  Show all studies
+                </button>
+              )}
+            </div>
 
-                    <h4 className="font-serif-academic text-xl font-bold text-slate-900 dark:text-white leading-tight">
-                      {project.title}
-                    </h4>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {filteredProjects.map((project) => {
+                const isExpanded = !!expandedProjectIds[project.id];
+                return (
+                  <article
+                    key={project.id}
+                    className="bg-white dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700 rounded-sm p-6 flex flex-col justify-between space-y-4 shadow-xs hover:border-slate-300 dark:hover:border-slate-600 transition-colors"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                        <span className="font-semibold text-[#CC0000] dark:text-red-400">
+                          {project.statusLabel}
+                        </span>
+                        <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+                        <span className="text-slate-600 dark:text-slate-400">
+                          {project.shortTag}
+                        </span>
+                      </div>
 
-                    {/* Research Problem */}
-                    <div>
-                      <h5 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 font-mono-code mb-1">
-                        Research Problem
-                      </h5>
-                      <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                        {project.problem}
-                      </p>
-                    </div>
+                      <h4 className="font-serif-academic text-xl font-bold text-slate-900 dark:text-white leading-snug">
+                        {project.title}
+                      </h4>
 
-                    {/* Approach & Methodology */}
-                    <div>
-                      <h5 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 font-mono-code mb-1">
-                        Methodological Approach
-                      </h5>
-                      <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                        {project.methodology}
-                      </p>
-                    </div>
-
-                    {/* Main Contribution */}
-                    <div>
-                      <h5 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 font-mono-code mb-1">
-                        Main Contribution &amp; Objective
-                      </h5>
-                      <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                      <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                         {project.contribution}
                       </p>
+
+                      {isExpanded && (
+                        <div className="pt-3 mt-3 border-t border-slate-200 dark:border-slate-700 space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                          <div>
+                            <span className="font-semibold text-slate-900 dark:text-white block mb-0.5">
+                              Research Problem
+                            </span>
+                            {project.problem}
+                          </div>
+                          <div>
+                            <span className="font-semibold text-slate-900 dark:text-white block mb-0.5">
+                              Methodological Approach
+                            </span>
+                            {project.methodology}
+                          </div>
+                          <div>
+                            <span className="font-semibold text-slate-900 dark:text-white block mb-1">
+                              Key Insights
+                            </span>
+                            <ul className="space-y-1 pl-3 border-l border-slate-200 dark:border-slate-700">
+                              {project.keyInsights.map((insight, i) => (
+                                <li key={i}>{insight}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
+                      )}
                     </div>
 
-                    {/* Key Empirical Insights */}
-                    <div className="bg-slate-50 dark:bg-slate-900/60 p-3.5 rounded-xs border border-slate-200/80 dark:border-slate-700/80">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 font-mono-code block mb-1.5">
-                        Key Empirical Findings
-                      </span>
-                      <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
-                        {project.keyInsights.map((insight, idx) => (
-                          <li key={idx} className="flex items-start space-x-1.5">
-                            <span className="text-red-700 dark:text-red-400 font-bold shrink-0">•</span>
-                            <span>{insight}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-
-                  {/* Footer Citation & Verification Link */}
-                  <div className="pt-4 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3 text-xs">
-                    {project.relatedPublication && (
-                      <div className="text-slate-600 dark:text-slate-400 font-serif-academic italic">
-                        {project.relatedPublication}
-                      </div>
-                    )}
-                    {project.link && (
-                      <a
-                        href={project.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center space-x-1.5 px-3 py-1.5 font-semibold text-white bg-slate-900 hover:bg-red-900 dark:bg-red-800 dark:hover:bg-red-700 rounded-xs transition-colors"
+                    <div className="pt-3 border-t border-slate-200/80 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3 text-xs">
+                      <button
+                        type="button"
+                        onClick={() => toggleProject(project.id)}
+                        className="inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-200 hover:text-[#CC0000] dark:hover:text-red-400 cursor-pointer"
                       >
-                        <span>View Publication / SSRN</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                    )}
-                  </div>
-                </article>
-              ))}
+                        <span>{isExpanded ? 'Hide Details' : 'Study Details & Methodology'}</span>
+                        {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                      </button>
+
+                      {project.link && (
+                        <a
+                          href={project.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 font-semibold text-[#CC0000] dark:text-red-400 hover:underline"
+                        >
+                          <span>Original Paper</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
-
         </div>
       </section>
 
-      {/* -------------------------------------------------- */}
-      {/* SECTION 2: SELECTED PUBLICATIONS & CITATIONS */}
-      {/* -------------------------------------------------- */}
-      <section id="publications" className="py-16 md:py-24 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
+      {/* SECTION 2: PUBLICATIONS & PROCEEDINGS */}
+      <section
+        id="publications"
+        className="py-16 md:py-22 border-b border-slate-200 dark:border-slate-800 bg-[#FAFAFB] dark:bg-slate-900/60"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
             <div className="max-w-2xl">
-              <div className="text-xs font-bold uppercase tracking-widest text-red-800 dark:text-red-400 font-mono-code mb-2">
+              <div className="text-xs font-semibold tracking-wider text-[#CC0000] dark:text-red-400 font-mono-code mb-2">
                 Scholarly Record
               </div>
               <h2 className="font-serif-academic text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white">
-                Selected Publications &amp; Proceedings
+                Publications, Manuscripts &amp; Presentations
               </h2>
-              <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">
-                Peer-reviewed journal articles, international conference proceedings, and accepted presentations adhering to strict academic verification from CV records.
+              <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                Direct links connect to original publisher pages and DOI records. Select any entry to inspect its abstract, keywords, and status details.
               </p>
             </div>
 
-            {/* Scholarly Profiles (Google Scholar, ORCID) */}
-            <div className="flex items-center space-x-3 shrink-0">
+            <div className="flex items-center gap-2.5 shrink-0">
               <a
                 href={PROFILE.links.googleScholar}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xs hover:border-red-700 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-sm hover:border-[#CC0000] transition-colors shadow-2xs"
               >
                 <span>Google Scholar</span>
-                <ExternalLink className="w-3 h-3 text-slate-400" />
+                <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
               </a>
               <a
                 href={PROFILE.links.orcid}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xs hover:border-emerald-600 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-sm hover:border-teal-700 transition-colors shadow-2xs"
               >
-                <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
                 <span>ORCID</span>
-                <ExternalLink className="w-3 h-3 text-slate-400" />
+                <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
               </a>
             </div>
           </div>
 
-          {/* Filter Bar & Search */}
-          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 rounded-sm shadow-xs mb-8 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-            
-            {/* Category Filter Buttons */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              {(['all', 'journal', 'conference_proceeding', 'conference_presentation', 'book_chapter'] as const).map((cat) => (
+          {/* Filter & Search Bar */}
+          <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 mb-6">
+            <div className="flex flex-wrap items-center gap-1 p-1 bg-white dark:bg-slate-800 rounded-sm border border-slate-200 dark:border-slate-700 shadow-2xs">
+              {(
+                [
+                  'all',
+                  'journal',
+                  'conference_proceeding',
+                  'book_chapter',
+                  'manuscript',
+                  'conference_presentation',
+                ] as const
+              ).map((cat) => (
                 <button
                   key={cat}
+                  type="button"
                   onClick={() => setPubFilter(cat)}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-xs transition-colors cursor-pointer ${
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     pubFilter === cat
-                      ? 'bg-slate-900 text-white dark:bg-red-800 dark:text-white'
-                      : 'bg-slate-100 dark:bg-slate-700/60 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                      ? 'bg-[#CC0000] text-white'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  {cat === 'all' ? 'All Publications' : getCategoryLabel(cat)}
+                  {getFilterTabLabel(cat)}
                 </button>
               ))}
             </div>
 
-            {/* Keyword Search */}
-            <div className="relative w-full md:w-64">
+            <div className="relative w-full lg:w-64">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
               <input
                 type="text"
-                placeholder="Search topic or venue..."
+                placeholder="Search title, venue, keyword..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xs focus:outline-hidden focus:ring-1 focus:ring-red-700 text-slate-900 dark:text-slate-100"
+                aria-label="Search publications"
+                className="w-full pl-9 pr-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-sm focus:outline-2 focus:outline-[#CC0000] text-slate-900 dark:text-slate-100 shadow-2xs"
               />
             </div>
           </div>
 
-          {/* Publications List */}
-          <div className="space-y-4">
+          {/* Compact Publication Rows (Abstract & Details hidden until clicked) */}
+          <div className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700 rounded-sm shadow-xs">
             {filteredPublications.length === 0 ? (
-              <div className="text-center py-12 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-sm">
-                <p className="text-sm text-slate-500">No publications matched your current filter criteria.</p>
+              <div className="text-center py-12 px-4">
+                <p className="text-sm text-slate-500 dark:text-slate-400">
+                  No scholarly works matched your current filter criteria.
+                </p>
                 <button
-                  onClick={() => { setPubFilter('all'); setSearchQuery(''); }}
-                  className="mt-2 text-xs font-semibold text-red-800 dark:text-red-400 underline"
+                  type="button"
+                  onClick={() => {
+                    setPubFilter('all');
+                    setSearchQuery('');
+                  }}
+                  className="mt-2 text-xs font-semibold text-[#CC0000] dark:text-red-400 hover:underline cursor-pointer"
                 >
                   Reset filters
                 </button>
               </div>
             ) : (
-              filteredPublications.map((pub, index) => {
-                const isAbstractExpanded = expandedAbstract === pub.id;
+              filteredPublications.map((pub) => {
+                const isOpen = expandedPubId === pub.id;
+                const paperUrl = pub.url || (pub.doi ? `https://doi.org/${pub.doi}` : undefined);
+
                 return (
-                  <div
-                    key={pub.id}
-                    className="bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 p-5 sm:p-6 rounded-sm shadow-xs hover:border-slate-400 dark:hover:border-slate-500 transition-all space-y-3"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center space-x-2">
-                        <span className="text-xs font-mono-code font-bold text-slate-500 dark:text-slate-400">
-                          [{pub.year}]
-                        </span>
-                        <span className="text-[11px] font-mono-code uppercase text-slate-600 dark:text-slate-400 font-semibold px-2 py-0.5 rounded-xs bg-slate-100 dark:bg-slate-700">
-                          {getCategoryLabel(pub.category)}
-                        </span>
-                        {getStatusBadge(pub.status)}
+                  <div key={pub.id} className="p-5 sm:p-6 transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800">
+                    <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                      <div className="space-y-1.5 min-w-0">
+                        {/* Unboxed Metadata Line */}
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                          <span className="font-mono-code font-semibold text-slate-700 dark:text-slate-300 tabular-nums">
+                            {pub.year}
+                          </span>
+                          <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+                          <span className="text-slate-600 dark:text-slate-400 font-medium">
+                            {getCategoryLabel(pub.category)}
+                          </span>
+                          <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+                          {getStatusText(pub.status)}
+                          {pub.award && (
+                            <>
+                              <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+                              <span className="font-semibold text-[#CC0000] dark:text-red-400">
+                                {pub.award}
+                              </span>
+                            </>
+                          )}
+                        </div>
+
+                        <h3 className="font-serif-academic text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug">
+                          {pub.title}
+                        </h3>
+
+                        <div className="text-xs text-slate-600 dark:text-slate-300">
+                          <span className="font-medium text-slate-800 dark:text-slate-200">
+                            {pub.authors.join(', ')}
+                          </span>
+                          <span className="mx-1.5 text-slate-400" aria-hidden="true">·</span>
+                          <span className="italic">{pub.venue}</span>
+                        </div>
                       </div>
 
-                      {pub.award && (
-                        <div className="inline-flex items-center space-x-1 px-2.5 py-0.5 text-[11px] font-mono-code font-bold text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800/80 rounded-xs">
-                          <Award className="w-3 h-3 text-amber-600" />
-                          <span>{pub.award}</span>
-                        </div>
-                      )}
-                    </div>
+                      {/* Direct Link + Details Toggle */}
+                      <div className="flex flex-wrap items-center gap-3 shrink-0 pt-1 md:pt-0">
+                        {paperUrl && (
+                          <a
+                            href={paperUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#CC0000] hover:bg-[#A60000] rounded-sm transition-colors whitespace-nowrap shrink-0"
+                          >
+                            <span>View Paper</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
 
-                    {/* Title */}
-                    <h3 className="font-serif-academic text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
-                      {pub.title}
-                    </h3>
-
-                    {/* Authors & Citation */}
-                    <div className="text-xs text-slate-700 dark:text-slate-300">
-                      <span className="font-semibold text-slate-900 dark:text-white">
-                        {pub.authors.join(', ')}
-                      </span>
-                      <span className="mx-1 text-slate-400">•</span>
-                      <span className="italic font-serif-academic text-slate-800 dark:text-slate-200">
-                        {pub.venue}
-                      </span>
-                    </div>
-
-                    {/* Abstract Toggle */}
-                    {pub.abstract && (
-                      <div className="pt-1">
                         <button
-                          onClick={() => setExpandedAbstract(isAbstractExpanded ? null : pub.id)}
-                          className="text-xs text-red-800 dark:text-red-400 font-semibold hover:underline inline-flex items-center space-x-1"
+                          type="button"
+                          onClick={() => setExpandedPubId(isOpen ? null : pub.id)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/70 dark:hover:bg-slate-700 rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                         >
-                          <span>{isAbstractExpanded ? 'Hide Abstract' : 'View Abstract & Key Takeaways'}</span>
-                          {isAbstractExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                          <span>{isOpen ? 'Hide Info' : 'Details'}</span>
+                          {isOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                         </button>
+                      </div>
+                    </div>
 
-                        {isAbstractExpanded && (
-                          <div className="mt-3 p-4 bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 rounded-xs text-xs text-slate-700 dark:text-slate-300 leading-relaxed space-y-2">
-                            <p>{pub.abstract}</p>
-                            {pub.keywords && (
-                              <div className="pt-2 flex flex-wrap items-center gap-1.5 border-t border-slate-200 dark:border-slate-800">
-                                <span className="text-[10px] font-mono-code uppercase font-semibold text-slate-500">Keywords:</span>
-                                {pub.keywords.map((kw, i) => (
-                                  <span key={i} className="text-[10px] bg-white dark:bg-slate-800 px-2 py-0.5 rounded-xs border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
-                                    {kw}
-                                  </span>
-                                ))}
+                    {/* Expanded Abstract, Keywords & Optional Conference Certificate */}
+                    {isOpen && (
+                      <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700 space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        {pub.abstract && <p>{pub.abstract}</p>}
+
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          {pub.keywords && (
+                            <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                              <span className="font-semibold text-slate-700 dark:text-slate-300">Keywords: </span>
+                              {pub.keywords.join(' · ')}
+                            </div>
+                          )}
+
+                          {pub.doi && (
+                            <a
+                              href={`https://doi.org/${pub.doi}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-mono-code text-[11px] text-[#CC0000] dark:text-red-400 hover:underline inline-flex items-center gap-1"
+                            >
+                              <span>DOI: {pub.doi}</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          )}
+                        </div>
+
+                        {pub.certificateImage && (
+                          <div className="pt-2">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setLightboxItem({
+                                  title: pub.title,
+                                  subtitle: pub.venue,
+                                  year: String(pub.year),
+                                  description: pub.abstract,
+                                  imageSrc: pub.certificateImage as string,
+                                  imageAlt: pub.certificateAlt || pub.title,
+                                })
+                              }
+                              className="inline-flex items-center gap-3 p-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-sm hover:border-slate-400 transition-colors cursor-pointer"
+                            >
+                              <img
+                                src={pub.certificateImage}
+                                alt={pub.certificateAlt || pub.title}
+                                className="w-16 h-12 object-cover rounded-xs border border-slate-200 dark:border-slate-700"
+                              />
+                              <div className="text-left">
+                                <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+                                  <span>Certificate of Presentation</span>
+                                  <Maximize2 className="w-3 h-3 text-[#CC0000] dark:text-red-400" />
+                                </div>
+                                <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                                  Click to view enlarged conference certificate
+                                </div>
                               </div>
-                            )}
+                            </button>
                           </div>
                         )}
                       </div>
                     )}
-
-                    {/* Links: DOI / Paper URL */}
-                    <div className="pt-2 border-t border-slate-100 dark:border-slate-700/60 flex flex-wrap items-center gap-3 text-xs">
-                      {pub.doi && (
-                        <a
-                          href={`https://doi.org/${pub.doi}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center space-x-1 text-slate-600 dark:text-slate-400 hover:text-red-800 dark:hover:text-red-400 font-mono-code text-[11px]"
-                        >
-                          <span>DOI: {pub.doi}</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
-                      )}
-                      {pub.url && !pub.doi && (
-                        <a
-                          href={pub.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center space-x-1 text-red-800 dark:text-red-400 hover:underline font-semibold"
-                        >
-                          <span>Open Resource</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
-                      )}
-                    </div>
                   </div>
                 );
               })
             )}
           </div>
-
-          <div className="mt-8 text-center text-xs text-slate-500 dark:text-slate-400">
-            Scholarly citations formatted in accordance with APA 7 guidelines. Complete archive available in downloaded CV.
-          </div>
-
         </div>
       </section>
+
+      <ImageLightbox
+        items={lightboxItem ? [lightboxItem] : []}
+        currentIndex={lightboxItem ? 0 : null}
+        onClose={() => setLightboxItem(null)}
+        onNavigate={() => {}}
+      />
     </div>
   );
 };

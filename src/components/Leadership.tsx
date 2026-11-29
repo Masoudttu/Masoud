@@ -1,71 +1,106 @@
 import React, { useState } from 'react';
-import { 
-  Users, 
-  FileCheck2, 
-  Landmark, 
-  HeartHandshake, 
-  Award, 
-  ShieldCheck, 
-  CheckCircle, 
-  ChevronRight
-} from 'lucide-react';
-import { LEADERSHIP_ROLES, LeadershipRole } from '../data/academicData';
+import { ChevronDown, ChevronUp, Maximize2 } from 'lucide-react';
+import {
+  LEADERSHIP_ROLES,
+  LEADERSHIP_CERTIFICATES,
+  LeadershipRole,
+} from '../data/academicData';
+import { ImageLightbox, LightboxItem } from './ImageLightbox';
+
+type CategoryFilter = 'all' | 'association' | 'editorial' | 'university' | 'community';
 
 export const Leadership: React.FC = () => {
-  const [activeCategory, setActiveCategory] = useState<'all' | 'association' | 'editorial' | 'university' | 'community'>('all');
+  const [activeCategory, setActiveCategory] = useState<CategoryFilter>('all');
+  const [showAllRoles, setShowAllRoles] = useState(false);
+  const [showCertificates, setShowCertificates] = useState(true);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  const categories = [
-    { id: 'all', label: 'All Leadership & Service' },
-    { id: 'association', label: 'Professional Associations (AERA, AECT, SERA)' },
-    { id: 'editorial', label: 'Peer Review & Conference Service' },
-    { id: 'university', label: 'University Governance (EGSO, SGA)' },
-    { id: 'community', label: 'Community & STEM Outreach' },
+  const categories: { id: CategoryFilter; label: string }[] = [
+    { id: 'all', label: 'All Leadership' },
+    { id: 'association', label: 'Associations (AERA, AECT, SERA)' },
+    { id: 'editorial', label: 'Editorial & Peer Review' },
+    { id: 'university', label: 'University Governance' },
+    { id: 'community', label: 'Community & STEM' },
   ];
 
-  const filteredRoles = activeCategory === 'all'
-    ? LEADERSHIP_ROLES
-    : LEADERSHIP_ROLES.filter(r => r.category === activeCategory);
+  const categoryFiltered =
+    activeCategory === 'all'
+      ? LEADERSHIP_ROLES
+      : LEADERSHIP_ROLES.filter((r) => r.category === activeCategory);
 
-  const getCategoryBadge = (cat: LeadershipRole['category']) => {
+  const displayedRoles =
+    showAllRoles || activeCategory !== 'all'
+      ? categoryFiltered
+      : categoryFiltered.filter((r) => r.featured);
+
+  const getCategoryStyle = (cat: LeadershipRole['category']) => {
     switch (cat) {
       case 'association':
-        return <span className="text-[10px] uppercase font-mono-code font-bold px-2 py-0.5 rounded-xs bg-red-50 dark:bg-red-950/50 text-red-800 dark:text-red-300 border border-red-200 dark:border-red-900">National Association</span>;
+        return {
+          label: 'Association Leadership',
+          textClass: 'text-[#CC0000] dark:text-red-400',
+          borderTopClass: 'border-t-2 border-t-[#CC0000] dark:border-t-red-500',
+        };
       case 'editorial':
-        return <span className="text-[10px] uppercase font-mono-code font-bold px-2 py-0.5 rounded-xs bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-900">Peer Review</span>;
+        return {
+          label: 'Editorial & Conference Service',
+          textClass: 'text-sky-800 dark:text-sky-300',
+          borderTopClass: 'border-t-2 border-t-sky-700 dark:border-t-sky-500',
+        };
       case 'university':
-        return <span className="text-[10px] uppercase font-mono-code font-bold px-2 py-0.5 rounded-xs bg-purple-50 dark:bg-purple-950/50 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-900">University Governance</span>;
+        return {
+          label: 'University Governance',
+          textClass: 'text-indigo-800 dark:text-indigo-300',
+          borderTopClass: 'border-t-2 border-t-indigo-800 dark:border-t-indigo-400',
+        };
       case 'community':
-        return <span className="text-[10px] uppercase font-mono-code font-bold px-2 py-0.5 rounded-xs bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900">Community Outreach</span>;
+        return {
+          label: 'Community & STEM Outreach',
+          textClass: 'text-teal-800 dark:text-teal-300',
+          borderTopClass: 'border-t-2 border-t-teal-700 dark:border-t-teal-400',
+        };
     }
   };
 
+  const lightboxItems: LightboxItem[] = LEADERSHIP_CERTIFICATES.map((c) => ({
+    title: c.title,
+    subtitle: `${c.organization} · ${c.sectionLabel}`,
+    year: c.date,
+    description: c.description,
+    imageSrc: c.imageSrc,
+    imageAlt: c.imageAlt,
+  }));
+
   return (
-    <section id="leadership" className="py-16 md:py-24 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
+    <section
+      id="leadership"
+      className="py-16 md:py-22 border-b border-slate-200 dark:border-slate-800 bg-[#FAFAFB] dark:bg-slate-900/60"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
         {/* Section Header */}
-        <div className="max-w-3xl mb-12">
-          <div className="text-xs font-bold uppercase tracking-widest text-red-800 dark:text-red-400 font-mono-code mb-2">
-            Governance, Editorial &amp; Disciplinary Stewardship
+        <div className="max-w-3xl mb-10">
+          <div className="text-xs font-semibold tracking-wider text-[#CC0000] dark:text-red-400 font-mono-code mb-2">
+            Governance &amp; Disciplinary Stewardship
           </div>
           <h2 className="font-serif-academic text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white">
             Academic Leadership &amp; Service
           </h2>
-          <p className="mt-3 text-base text-slate-700 dark:text-slate-300 leading-relaxed">
-            Active national leadership across primary professional societies in educational research and technology (AERA, AECT, SERA), peer review for major venues, and university-level student governance.
+          <p className="mt-3 text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+            Elected national and institutional leadership across AERA, AECT, SERA, and Texas Tech University governance, alongside editorial peer review and STEM outreach.
           </p>
         </div>
 
-        {/* Category Tabs */}
-        <div className="flex flex-wrap items-center gap-2 mb-10 pb-4 border-b border-slate-200 dark:border-slate-700">
+        {/* Category Filter Tabs */}
+        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-white dark:bg-slate-800/80 rounded-sm w-fit mb-8 border border-slate-200 dark:border-slate-700 shadow-2xs">
           {categories.map((c) => (
             <button
               key={c.id}
-              onClick={() => setActiveCategory(c.id as any)}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-xs transition-colors cursor-pointer ${
+              type="button"
+              onClick={() => setActiveCategory(c.id)}
+              className={`px-3.5 py-1.5 text-xs font-semibold rounded-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeCategory === c.id
-                  ? 'bg-slate-900 text-white dark:bg-red-800 dark:text-white shadow-xs'
-                  : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700'
+                  ? 'bg-[#CC0000] text-white'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               {c.label}
@@ -73,77 +108,142 @@ export const Leadership: React.FC = () => {
           ))}
         </div>
 
-        {/* Roles Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {filteredRoles.map((role) => (
-            <div
-              key={role.id}
-              className={`bg-white dark:bg-slate-800/90 border rounded-sm p-6 shadow-xs flex flex-col justify-between space-y-4 hover:border-slate-400 dark:hover:border-slate-500 transition-colors ${
-                role.featured
-                  ? 'border-slate-300 dark:border-slate-700 ring-1 ring-red-900/10 dark:ring-red-400/10'
-                  : 'border-slate-200 dark:border-slate-700/80'
-              }`}
-            >
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center space-x-2">
-                    {getCategoryBadge(role.category)}
-                    {role.elected && (
-                      <span className="text-[10px] uppercase font-mono-code font-bold px-1.5 py-0.5 rounded-xs bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-200">
-                        Elected
+        {/* Leadership Roles Grid with Restrained Category Color Coding */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {displayedRoles.map((role) => {
+            const style = getCategoryStyle(role.category);
+            return (
+              <div
+                key={role.id}
+                className={`bg-white dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700 ${style.borderTopClass} rounded-sm p-6 flex flex-col justify-between space-y-3 hover:border-slate-300 dark:hover:border-slate-600 transition-colors shadow-xs`}
+              >
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className={`font-semibold ${style.textClass}`}>
+                        {style.label}
                       </span>
-                    )}
+                      {role.elected && (
+                        <>
+                          <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+                          <span className="text-slate-600 dark:text-slate-300 font-medium">Elected</span>
+                        </>
+                      )}
+                    </div>
+                    <span className="font-mono-code text-slate-500 dark:text-slate-400 tabular-nums">
+                      {role.period}
+                    </span>
                   </div>
-                  <span className="text-xs font-mono-code font-bold text-red-800 dark:text-red-400">
-                    {role.period}
-                  </span>
+
+                  <h3 className="font-serif-academic text-xl font-bold text-slate-900 dark:text-white leading-snug">
+                    {role.title}
+                  </h3>
+
+                  <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    {role.organization}
+                  </p>
+
+                  <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {role.description}
+                  </p>
                 </div>
-
-                <h3 className="font-serif-academic text-lg font-bold text-slate-900 dark:text-white leading-tight">
-                  {role.title}
-                </h3>
-
-                <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  {role.organization}
-                </p>
-
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {role.description}
-                </p>
               </div>
-
-              {role.category === 'editorial' && (
-                <div className="pt-3 border-t border-slate-100 dark:border-slate-700/80 text-[11px] text-slate-500 dark:text-slate-400 font-mono-code flex items-center space-x-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-red-700 dark:text-red-400" />
-                  <span>Peer-Review &amp; Scholarly Quality Assurance</span>
-                </div>
-              )}
-            </div>
-          ))}
+            );
+          })}
         </div>
 
-        {/* Selected Leadership Highlight Box */}
-        <div className="mt-12 p-6 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-sm">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-red-800 dark:text-red-400 font-mono-code">
-                Institutional &amp; Disciplinary Leadership Focus
+        {/* Toggle for All Roles */}
+        {(activeCategory === 'all' && LEADERSHIP_ROLES.length > displayedRoles.length) ||
+        (activeCategory === 'all' && showAllRoles) ? (
+          <div className="mt-6 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setShowAllRoles(!showAllRoles)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-sm transition-colors cursor-pointer shadow-2xs"
+            >
+              <span>
+                {showAllRoles
+                  ? 'Show Priority Leadership Roles Only'
+                  : `View All Leadership & Service Roles (${LEADERSHIP_ROLES.length})`}
               </span>
-              <h4 className="font-serif-academic text-lg font-bold text-slate-900 dark:text-white mt-0.5">
-                Connecting Graduate Scholars to National Governance
-              </h4>
-              <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 max-w-3xl">
-                Concurrent leadership service as AERA Campus Liaison, AECT GSA Mentoring Coordinator, SERA Texas Tech Representative, and EGSO President allows me to advocate for graduate student research resources, design nationwide mentoring webinars, and coordinate robust double-blind review pipelines.
+              {showAllRoles ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            </button>
+          </div>
+        ) : null}
+
+        {/* Leadership, Editorial & Service Certificates Gallery */}
+        <div className="mt-14 pt-10 border-t border-slate-200 dark:border-slate-800">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+            <div>
+              <span className="text-xs font-semibold text-[#CC0000] dark:text-red-400 font-mono-code">
+                Editorial, Conference &amp; Governance Documentation
+              </span>
+              <h3 className="font-serif-academic text-2xl font-bold text-slate-900 dark:text-white mt-1">
+                Leadership &amp; Service Certificates
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+                Official reviewer recognitions, task force service, university governance rosters, and invited panel appearances. Click any document to enlarge.
               </p>
             </div>
-            <div className="shrink-0 flex items-center space-x-2 text-xs font-mono-code font-semibold text-slate-600 dark:text-slate-400">
-              <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-              <span>Active 2026 Mandates</span>
-            </div>
-          </div>
-        </div>
 
+            <button
+              type="button"
+              onClick={() => setShowCertificates(!showCertificates)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-sm hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors self-start sm:self-auto cursor-pointer whitespace-nowrap shrink-0 shadow-2xs"
+            >
+              <span>{showCertificates ? 'Collapse Certificates' : `Show Certificates (${LEADERSHIP_CERTIFICATES.length})`}</span>
+              {showCertificates ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            </button>
+          </div>
+
+          {showCertificates && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {LEADERSHIP_CERTIFICATES.map((cert, idx) => (
+                <button
+                  key={cert.id}
+                  type="button"
+                  onClick={() => setLightboxIndex(idx)}
+                  className="group text-left bg-white dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700 rounded-sm overflow-hidden hover:border-slate-400 dark:hover:border-slate-500 transition-colors flex flex-col cursor-pointer shadow-xs"
+                >
+                  <div className="relative aspect-4/3 w-full bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 overflow-hidden">
+                    <img
+                      src={cert.imageSrc}
+                      alt={cert.imageAlt}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-contain p-1.5 transition-transform duration-200 group-hover:scale-[1.03]"
+                    />
+                    <span className="absolute bottom-2 right-2 p-1.5 bg-slate-900/75 text-white rounded-xs opacity-80 group-hover:opacity-100 transition-opacity">
+                      <Maximize2 className="w-3 h-3" />
+                    </span>
+                  </div>
+
+                  <div className="p-4 space-y-1 flex-1 flex flex-col justify-between">
+                    <div className="space-y-1">
+                      <div className="text-[11px] font-medium text-sky-900 dark:text-sky-300">
+                        {cert.sectionLabel} · <span className="font-mono-code text-slate-500 dark:text-slate-400">{cert.date}</span>
+                      </div>
+                      <h4 className="font-serif-academic text-base font-bold text-slate-900 dark:text-white leading-snug">
+                        {cert.title}
+                      </h4>
+                    </div>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 pt-1">
+                      {cert.organization}
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
+
+      <ImageLightbox
+        items={lightboxItems}
+        currentIndex={lightboxIndex}
+        onClose={() => setLightboxIndex(null)}
+        onNavigate={(idx) => setLightboxIndex(idx)}
+      />
     </section>
   );
 };

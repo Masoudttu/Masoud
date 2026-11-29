@@ -1,8 +1,3 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
 import React, { useState, useEffect } from 'react';
 import { ThemeProvider } from './context/ThemeContext';
 import { Navbar } from './components/Navbar';
@@ -18,12 +13,13 @@ import { Footer } from './components/Footer';
 
 export default function App() {
   const [activeSection, setActiveSection] = useState<string>('home');
+  const [contactPrefillSubject, setContactPrefillSubject] = useState<string>('');
 
   const handleNavigate = (sectionId: string) => {
     setActiveSection(sectionId);
     const element = document.getElementById(sectionId);
     if (element) {
-      const navOffset = 80;
+      const navOffset = 76;
       const elementPosition = element.getBoundingClientRect().top;
       const offsetPosition = elementPosition + window.pageYOffset - navOffset;
       window.scrollTo({
@@ -33,7 +29,11 @@ export default function App() {
     }
   };
 
-  // Scroll spy to update active section in navigation
+  const handleRequestFullCV = () => {
+    setContactPrefillSubject('Request for Full Academic Curriculum Vitae');
+    handleNavigate('contact');
+  };
+
   useEffect(() => {
     const sectionIds = [
       'home',
@@ -68,38 +68,20 @@ export default function App() {
 
   return (
     <ThemeProvider>
-      <div className="min-h-screen bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 transition-colors duration-200 flex flex-col selection:bg-red-900 selection:text-white">
-        {/* Sticky Academic Navbar */}
+      <div className="min-h-screen bg-[#F3F4F6] dark:bg-slate-900 text-slate-800 dark:text-slate-100 transition-colors duration-200 flex flex-col selection:bg-[#CC0000] selection:text-white">
         <Navbar activeSection={activeSection} onNavigate={handleNavigate} />
 
-        {/* Main Content Sections */}
         <main className="flex-1">
-          {/* 1. Hero & Distinctions */}
           <Hero onNavigate={handleNavigate} />
-
-          {/* 2. Academic Biography */}
           <About />
-
-          {/* 3. Research Agenda & Selected Publications */}
           <Research />
-
-          {/* 4. Teaching & Instructional Design Portfolio */}
           <Teaching />
-
-          {/* 5. Academic Leadership & Disciplinary Service */}
           <Leadership />
-
-          {/* 6. Honors, Recognition & Competitive Grants */}
           <Honors />
-
-          {/* 7. Dedicated Curriculum Vitae & Download */}
-          <CVSection />
-
-          {/* 8. Contact & Professional Profiles */}
-          <Contact />
+          <CVSection onRequestFullCV={handleRequestFullCV} />
+          <Contact prefillSubject={contactPrefillSubject} />
         </main>
 
-        {/* Scholarly Footer */}
         <Footer onNavigate={handleNavigate} />
       </div>
     </ThemeProvider>

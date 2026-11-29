@@ -1,248 +1,264 @@
-import React from 'react';
-import { 
-  BookOpen, 
-  Layers, 
-  Laptop, 
-  CheckCircle2, 
-  Sparkles, 
-  Code2, 
-  Award,
-  Users,
-  Compass,
-  FileCode,
-  Lightbulb
-} from 'lucide-react';
-import { TEACHING_EXPERIENCE, INSTRUCTIONAL_ARTIFACTS } from '../data/academicData';
+import React, { useState } from 'react';
+import { ChevronDown, ChevronUp, Maximize2 } from 'lucide-react';
+import {
+  TEACHING_EXPERIENCE,
+  INSTRUCTIONAL_ARTIFACTS,
+  PROFESSIONAL_DEVELOPMENT,
+} from '../data/academicData';
+import { ImageLightbox, LightboxItem } from './ImageLightbox';
 
 export const Teaching: React.FC = () => {
+  const [expandedCourseId, setExpandedCourseId] = useState<string | null>(null);
+  const [expandedArtifactId, setExpandedArtifactId] = useState<string | null>(null);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  const pdLightboxItems: LightboxItem[] = PROFESSIONAL_DEVELOPMENT.map((cert) => ({
+    title: cert.title,
+    subtitle: cert.organization,
+    year: cert.date,
+    description: cert.description,
+    imageSrc: cert.imageSrc,
+    imageAlt: cert.imageAlt,
+  }));
+
   return (
-    <section id="teaching" className="py-16 md:py-24 border-b border-slate-200/80 dark:border-slate-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+    <section
+      id="teaching"
+      className="py-16 md:py-22 border-b border-slate-200 dark:border-slate-800 bg-[#F3F4F6] dark:bg-slate-900"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         {/* Section Header */}
-        <div className="max-w-3xl mb-12">
-          <div className="text-xs font-bold uppercase tracking-widest text-red-800 dark:text-red-400 font-mono-code mb-2">
-            Pedagogical Praxis &amp; Course Architecture
+        <div className="max-w-3xl">
+          <div className="text-xs font-semibold tracking-wider text-[#CC0000] dark:text-red-400 font-mono-code mb-2">
+            Pedagogy &amp; Course Architecture
           </div>
           <h2 className="font-serif-academic text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white">
-            Teaching &amp; Instructional Design
+            Teaching, Instructional Design &amp; Development
           </h2>
-          <p className="mt-3 text-base text-slate-700 dark:text-slate-300 leading-relaxed">
-            Presenting teaching as an integral dimension of scholarly inquiry: designing active, scaffolded computing environments that empower diverse learners to develop critical thinking and problem-solving self-efficacy.
+          <p className="mt-3 text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+            Designing minimalist, scaffolded computing environments that cultivate self-efficacy, universal accessibility, and independent problem-solving across diverse learners.
           </p>
         </div>
 
-        {/* Teaching Philosophy Callout Box */}
-        <div className="bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-sm p-7 sm:p-8 shadow-xs mb-16 relative overflow-hidden">
-          <div className="absolute top-0 left-0 w-1.5 h-full bg-red-800 dark:bg-red-600"></div>
-          <div className="max-w-4xl space-y-4">
-            <div className="flex items-center space-x-2">
-              <span className="text-xs font-mono-code uppercase font-bold text-red-800 dark:text-red-400">
-                Instructional Philosophy Statement
-              </span>
-              <span className="text-slate-300 dark:text-slate-600">|</span>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                TEACH Fellow (2026–2027) &amp; Excellence in Teaching Nominee
-              </span>
-            </div>
-
-            <h3 className="font-serif-academic text-2xl font-bold text-slate-900 dark:text-white leading-snug">
-              "Scaffolding Autonomous Problem Solvers in Technology-Rich Environments"
-            </h3>
-
-            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-              My instructional philosophy centers on the conviction that learning computing and emerging technologies should be transformative rather than intimidating. Teaching over 2,000 diverse students across the past decade—including pre-service teachers, non-technical undergraduates, and students requiring specialized accommodations—has reinforced that genuine mastery emerges when learners feel supported to hypothesize, test, fail safely, and systematically debug.
-            </p>
-
-            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-              In an era where generative AI models can effortlessly produce working code snippets, my pedagogical role shifts from disseminating answers to cultivating metacognitive oversight. I structure courses around low-floor, high-ceiling challenges, open educational resources (OER), and graduated AI prompt scaffolding that guides student discovery while keeping cognitive ownership squarely in the hands of the learner.
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200 dark:border-slate-700/80">
-              <div className="space-y-1">
-                <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center space-x-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-red-700 dark:text-red-400" />
-                  <span>Cognitive Scaffolding</span>
-                </span>
-                <p className="text-xs text-slate-600 dark:text-slate-400">
-                  Stepwise support fading as learner confidence and independence expand.
-                </p>
-              </div>
-
-              <div className="space-y-1">
-                <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center space-x-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-red-700 dark:text-red-400" />
-                  <span>Inclusive Universal Design</span>
-                </span>
-                <p className="text-xs text-slate-600 dark:text-slate-400">
-                  Multimodal delivery, screen-reader parity, and zero-cost OER course materials.
-                </p>
-              </div>
-
-              <div className="space-y-1">
-                <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center space-x-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-red-700 dark:text-red-400" />
-                  <span>Evidence-Based Reflection</span>
-                </span>
-                <p className="text-xs text-slate-600 dark:text-slate-400">
-                  Iterative pedagogical improvement grounded in student feedback and interaction analytics.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Selected Courses Taught & Instructional Roles */}
-        <div className="space-y-6 mb-16">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-widest text-red-800 dark:text-red-400 font-mono-code">
-                Classroom Experience
-              </span>
-              <h3 className="font-serif-academic text-2xl font-bold text-slate-900 dark:text-white mt-1">
-                Selected Courses &amp; University Appointments
-              </h3>
-            </div>
-            <span className="text-xs font-mono-code text-slate-500 dark:text-slate-400 mt-1 sm:mt-0">
-              10+ Years Instructional Record
+        {/* Teaching Philosophy Statement */}
+        <div className="bg-white dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700 rounded-sm p-6 sm:p-8 space-y-4 shadow-xs">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+            <span className="font-semibold text-[#CC0000] dark:text-red-400">
+              Instructional Philosophy
+            </span>
+            <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">·</span>
+            <span className="text-slate-600 dark:text-slate-400">
+              TEACH Fellow (2026–2027) &amp; Excellence in Graduate Teaching Nominee
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {TEACHING_EXPERIENCE.map((exp) => (
-              <div
-                key={exp.id}
-                className="bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-sm p-6 shadow-xs flex flex-col justify-between space-y-4 hover:border-slate-400 dark:hover:border-slate-500 transition-colors"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono-code font-bold text-red-800 dark:text-red-400 bg-red-50 dark:bg-red-950/60 px-2 py-0.5 rounded-xs border border-red-200 dark:border-red-900/50">
-                      {exp.period}
-                    </span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                      {exp.institution.split(',')[0]}
-                    </span>
+          <h3 className="font-serif-academic text-2xl font-bold text-slate-900 dark:text-white leading-snug">
+            Scaffolding &amp; Minimalist Design for Autonomous Problem Solvers
+          </h3>
+
+          <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed max-w-4xl">
+            Across more than a decade of teaching over 2,000 undergraduate and graduate learners, Masoud Askarnia’s pedagogy integrates a scaffolding and minimalist design perspective that preserves cognitive ownership for the student. Rather than positioning generative AI as a shortcut for finished code or overloading screens with extraneous elements, courses combine Open Educational Resources (OER), Universal Design for Learning (UDL), and calibrated scaffolding that guides students as they hypothesize, test, and systematically debug.
+          </p>
+        </div>
+
+        {/* Courses & University Appointments */}
+        <div className="space-y-6">
+          <div>
+            <h3 className="font-serif-academic text-2xl font-bold text-slate-900 dark:text-white">
+              Courses &amp; Instructional Appointments
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+              Click any appointment to inspect specific pedagogical innovations.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {TEACHING_EXPERIENCE.map((exp) => {
+              const isOpen = expandedCourseId === exp.id;
+              return (
+                <div
+                  key={exp.id}
+                  className="bg-white dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700 rounded-sm p-6 flex flex-col justify-between space-y-4 shadow-xs"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-[#CC0000] dark:text-red-400">
+                        {exp.role}
+                      </span>
+                      <span className="font-mono-code text-slate-500 dark:text-slate-400 tabular-nums">
+                        {exp.period}
+                      </span>
+                    </div>
+
+                    <h4 className="font-serif-academic text-xl font-bold text-slate-900 dark:text-white leading-snug">
+                      {exp.courseTitle}
+                    </h4>
+
+                    <p className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                      {exp.institution}
+                    </p>
+
+                    <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {exp.description}
+                    </p>
+
+                    {isOpen && (
+                      <div className="pt-3 border-t border-slate-200 dark:border-slate-700 space-y-2 text-xs text-slate-600 dark:text-slate-300">
+                        <div>
+                          <span className="font-semibold text-slate-800 dark:text-slate-200">Audience: </span>
+                          {exp.audience}
+                        </div>
+                        <div>
+                          <span className="font-semibold text-slate-800 dark:text-slate-200 block mb-1">
+                            Instructional Innovations
+                          </span>
+                          <ul className="space-y-1 pl-3 border-l border-slate-200 dark:border-slate-700">
+                            {exp.innovations.map((inno, i) => (
+                              <li key={i}>{inno}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    )}
                   </div>
 
-                  <h4 className="font-serif-academic text-lg font-bold text-slate-900 dark:text-white leading-tight">
-                    {exp.courseTitle}
-                  </h4>
-
-                  <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                    Role: {exp.role}
-                  </div>
-
-                  <p className="text-xs text-slate-600 dark:text-slate-400">
-                    <strong className="text-slate-700 dark:text-slate-300">Audience: </strong>
-                    {exp.audience}
-                  </p>
-
-                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                    {exp.description}
-                  </p>
-
-                  <div className="pt-2 border-t border-slate-100 dark:border-slate-700/80">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 font-mono-code block mb-1.5">
-                      Instructional &amp; Design Innovations
-                    </span>
-                    <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
-                      {exp.innovations.map((inno, i) => (
-                        <li key={i} className="flex items-start space-x-1.5">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-red-700 dark:text-red-400 shrink-0 mt-0.5" />
-                          <span>{inno}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setExpandedCourseId(isOpen ? null : exp.id)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#CC0000] dark:text-red-400 hover:underline self-start cursor-pointer"
+                  >
+                    <span>{isOpen ? 'Hide Innovations' : 'View Innovations & Audience'}</span>
+                    {isOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                  </button>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
-        {/* INSTRUCTIONAL DESIGN ARTIFACTS / VISUAL PROJECT CARDS */}
+        {/* Instructional Design Artifacts */}
         <div className="space-y-6">
-          <div className="max-w-3xl">
-            <span className="text-xs font-bold uppercase tracking-widest text-red-800 dark:text-red-400 font-mono-code">
-              Design Portfolio
+          <div>
+            <h3 className="font-serif-academic text-2xl font-bold text-slate-900 dark:text-white">
+              Instructional Design Artifacts
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+              Engineered multimedia prototypes, learning analytics hooks, and accessible curricula.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {INSTRUCTIONAL_ARTIFACTS.map((artifact) => {
+              const isOpen = expandedArtifactId === artifact.id;
+              return (
+                <div
+                  key={artifact.id}
+                  className="bg-white dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700 rounded-sm p-6 flex flex-col justify-between space-y-3 shadow-xs"
+                >
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-slate-800 dark:text-slate-200">
+                        {artifact.type}
+                      </span>
+                      <span className="font-mono-code text-[11px] text-slate-500 dark:text-slate-400">
+                        {artifact.technologies.join(' · ')}
+                      </span>
+                    </div>
+
+                    <h4 className="font-serif-academic text-lg font-bold text-slate-900 dark:text-white leading-snug">
+                      {artifact.title}
+                    </h4>
+
+                    <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {artifact.description}
+                    </p>
+
+                    {isOpen && (
+                      <div className="pt-3 border-t border-slate-200 dark:border-slate-700 space-y-2 text-xs text-slate-600 dark:text-slate-300">
+                        <div>
+                          <span className="font-semibold text-slate-800 dark:text-slate-200">Pedagogical Focus: </span>
+                          {artifact.pedagogicalFocus}
+                        </div>
+                        <div>
+                          <span className="font-semibold text-slate-800 dark:text-slate-200">Implementation: </span>
+                          {artifact.evidence}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setExpandedArtifactId(isOpen ? null : artifact.id)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#CC0000] dark:text-red-400 hover:underline self-start cursor-pointer"
+                  >
+                    <span>{isOpen ? 'Hide Focus' : 'Pedagogical Focus & Evidence'}</span>
+                    {isOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Professional Development & Workshop Certificates */}
+        <div className="pt-10 border-t border-slate-300/70 dark:border-slate-800 space-y-6">
+          <div>
+            <span className="text-xs font-semibold text-[#CC0000] dark:text-red-400 font-mono-code">
+              Workshops &amp; Training
             </span>
             <h3 className="font-serif-academic text-2xl font-bold text-slate-900 dark:text-white mt-1">
-              Instructional Design &amp; Technology Artifacts
+              Professional Development
             </h3>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-              Engineered multimedia prototypes, custom tracking architectures, and specialized curricula demonstrating research-grounded instructional design.
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+              Completed institutional research, STEM literacy, and responsible AI training certifications. Click to enlarge.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {INSTRUCTIONAL_ARTIFACTS.map((artifact) => (
-              <div
-                key={artifact.id}
-                className="bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-sm overflow-hidden shadow-xs hover:border-slate-400 dark:hover:border-slate-500 transition-colors flex flex-col justify-between"
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            {PROFESSIONAL_DEVELOPMENT.map((cert, idx) => (
+              <button
+                key={cert.id}
+                type="button"
+                onClick={() => setLightboxIndex(idx)}
+                className="group text-left bg-white dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700 rounded-sm overflow-hidden hover:border-slate-400 dark:hover:border-slate-500 transition-colors flex flex-col cursor-pointer shadow-xs"
               >
-                {/* Visual Artifact Schematic / Diagram Placeholder with elegant architectural styling */}
-                <div className="h-44 bg-linear-to-br from-slate-100 via-slate-50 to-slate-200 dark:from-slate-800 dark:via-slate-900 dark:to-slate-800 border-b border-slate-200 dark:border-slate-700 p-5 flex flex-col justify-between relative group">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono-code uppercase font-bold tracking-wider px-2 py-0.5 bg-white/90 dark:bg-slate-800/90 rounded-xs border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300">
-                      {artifact.type}
-                    </span>
-                    <span className="text-[10px] font-mono-code text-slate-500 dark:text-slate-400">
-                      Instructional Architecture
-                    </span>
-                  </div>
-
-                  {/* Clean schematic diagram visual representation */}
-                  <div className="text-center space-y-1">
-                    <div className="w-10 h-10 mx-auto rounded-sm bg-slate-900 dark:bg-slate-700 text-red-600 dark:text-red-400 flex items-center justify-center font-bold text-lg border border-slate-700">
-                      <FileCode className="w-5 h-5 text-white" />
-                    </div>
-                    <div className="font-serif-academic text-sm font-bold text-slate-900 dark:text-slate-100">
-                      {artifact.title}
-                    </div>
-                    <div className="text-[11px] text-slate-500 font-mono-code">
-                      Interactive Prototype / Design Artifact
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-1">
-                    {artifact.technologies.slice(0, 3).map((tech, idx) => (
-                      <span key={idx} className="text-[10px] font-mono-code px-1.5 py-0.2 bg-white/80 dark:bg-slate-700/80 text-slate-600 dark:text-slate-300 rounded-xs">
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
+                <div className="relative aspect-4/3 w-full bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 overflow-hidden">
+                  <img
+                    src={cert.imageSrc}
+                    alt={cert.imageAlt}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-contain p-2 transition-transform duration-200 group-hover:scale-[1.03]"
+                  />
+                  <span className="absolute bottom-2 right-2 p-1.5 bg-slate-900/75 text-white rounded-xs opacity-80 group-hover:opacity-100 transition-opacity">
+                    <Maximize2 className="w-3 h-3" />
+                  </span>
                 </div>
 
-                {/* Content body */}
-                <div className="p-6 space-y-4">
-                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                    {artifact.description}
+                <div className="p-4 space-y-1">
+                  <div className="text-[11px] font-mono-code text-slate-500 dark:text-slate-400">
+                    {cert.date}
+                  </div>
+                  <h4 className="font-serif-academic text-base font-bold text-slate-900 dark:text-white leading-snug">
+                    {cert.title}
+                  </h4>
+                  <p className="text-xs text-slate-600 dark:text-slate-400">
+                    {cert.organization}
                   </p>
-
-                  <div className="space-y-1 text-xs">
-                    <span className="font-bold uppercase tracking-wider text-[10px] text-slate-500 dark:text-slate-400 font-mono-code block">
-                      Pedagogical Focus
-                    </span>
-                    <p className="text-slate-700 dark:text-slate-300">
-                      {artifact.pedagogicalFocus}
-                    </p>
-                  </div>
-
-                  <div className="pt-3 border-t border-slate-100 dark:border-slate-700/80 text-xs">
-                    <span className="font-bold uppercase tracking-wider text-[10px] text-red-800 dark:text-red-400 font-mono-code block mb-0.5">
-                      Empirical Implementation
-                    </span>
-                    <p className="text-slate-600 dark:text-slate-400 italic">
-                      {artifact.evidence}
-                    </p>
-                  </div>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </div>
-
       </div>
+
+      <ImageLightbox
+        items={pdLightboxItems}
+        currentIndex={lightboxIndex}
+        onClose={() => setLightboxIndex(null)}
+        onNavigate={(idx) => setLightboxIndex(idx)}
+      />
     </section>
   );
 };

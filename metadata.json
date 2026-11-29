@@ -1,6 +1,8 @@
 {
-  "name": "Masoud Askarnia | Academic Portfolio",
-  "description": "Doctoral researcher and graduate instructor in Instructional Technology at Texas Tech University, specializing in AI-enhanced learning, self-regulated learning, and computing education.",
+  "name": "Masoud Askarnia",
+  "description": "Doctoral candidate and graduate instructor in Instructional Technology at Texas Tech University, specializing in AI-enhanced learning, self-regulated learning, and computing education.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
